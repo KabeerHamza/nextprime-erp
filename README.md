@@ -57,11 +57,11 @@ PHP, MariaDB/MySQL (PDO), JavaScript, Alpine.js, Tailwind CSS, Webpack and Dompd
 - Every page is checked against the staff member's role on the server, not only hidden from the menu
 - Saved mail and API passwords are encrypted with AES-256-GCM
 - New passwords are hashed with Argon2id
+- Sign-in locks for 15 minutes after 5 wrong passwords for a username from the same address
 - The audit log records changes to vouchers, ledgers and permissions
 
 ## Known limits
 
-- Sign-in does not yet lock an account after repeated wrong passwords. Add rate limiting before using it on a public server
 - On a public server, use HTTPS and change every demo password first
 
 ## Credits

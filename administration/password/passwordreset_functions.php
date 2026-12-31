@@ -103,6 +103,8 @@ function password_reset_update(PDO $pdo, array $input, string $currentStaffId): 
 
     $stmt = $pdo->prepare('UPDATE staff SET passcode = ? WHERE staffID = ? LIMIT 1');
     $stmt->execute([password_hash($password, password_reset_algorithm()), $staffId]);
+    // A new password also lifts a sign-in lock (auth/logUsers.php).
+    $pdo->prepare('DELETE FROM login_attempts WHERE username = ?')->execute([mb_substr((string) $staffRow['username'], 0, 64)]);
 
     $action = $canManageAll && $staffId !== $currentStaffId ? 'staff.password_reset' : 'staff.password_changed';
     log_permission_audit(
