@@ -1,0 +1,63 @@
+# ── Directory listing ────────────────────────────────────────────────────────
+# Prevent Apache from showing folder contents when no index file is present
+Options -Indexes
+
+# ── Protect sensitive files ──────────────────────────────────────────────────
+# Block direct access to config, env, and include files
+<FilesMatch "^(config\.php|config\.example\.php|auth\.php|functions\.php|connection\.php|\.env)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Block access to .htaccess and .htpasswd themselves
+<Files ".ht*">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# ── Protect directories that should never be accessed directly ───────────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct browser access to includes/
+    RewriteRule ^includes/         - [F,L]
+
+    # Block setup files, dependencies and local data
+    RewriteRule ^(database|vendor|node_modules|storage|docs|src|\.git)(/|$) - [F,L]
+    RewriteRule ^(composer|package|webpack|postcss) - [F,L]
+
+    # Block direct browser access to connection/
+    RewriteRule ^connection/       - [F,L]
+</IfModule>
+
+# ── Gzip compression ─────────────────────────────────────────────────────────
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/x-javascript
+    AddOutputFilterByType DEFLATE application/json text/plain text/xml
+</IfModule>
+
+# ── Browser caching for static assets ────────────────────────────────────────
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType text/css               "access plus 7 days"
+    ExpiresByType image/png              "access plus 30 days"
+    ExpiresByType image/jpeg             "access plus 30 days"
+    ExpiresByType image/svg+xml         "access plus 30 days"
+</IfModule>
+
+# ── Security headers ─────────────────────────────────────────────────────────
+<IfModule mod_headers.c>
+    # Prevent clickjacking
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    # Prevent MIME sniffing
+    Header always set X-Content-Type-Options "nosniff"
+
+    # Basic XSS protection
+    Header always set X-XSS-Protection "1; mode=block"
+
+    # Don't send referrer to external sites
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

@@ -1,0 +1,12 @@
+config.php
+/vendor/
+/node_modules/
+/storage/
+sess_*
+*.pre-*
+*.log
+error_log
+.env*
+.vscode/
+.idea/
+.DS_Store
